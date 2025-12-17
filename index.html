@@ -1,0 +1,1691 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>MASHAV-ARDAN V24 (Original+Fix)</title>
+    <meta name="theme-color" content="#004891">
+    
+    <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+
+    <style>
+        /* === Styles (IDENTICAL TO ORIGINAL) === */
+        :root {
+            --primary: #004891;
+            --secondary: #d81e28;
+            --accent: #38bdf8;
+            --bg: #f4f7f6;
+            --card: #ffffff;
+            --text: #1e293b;
+            --border: #cbd5e1;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --input-bg: #fff;
+        }
+
+        body.dark-mode {
+            --primary: #60a5fa; --secondary: #f87171; --accent: #38bdf8;
+            --bg: #121212; --card: #1e1e1e; --text: #e2e8f0; --border: #333333; --input-bg: #2d2d2d;
+        }
+        body.dark-mode header, body.dark-mode .nav-bar { background-color: #1e1e1e; border-color: #333; }
+        body.dark-mode input, body.dark-mode select, body.dark-mode textarea { color: #fff; border-color: #444; }
+        body.dark-mode .res-box { background: #2a3b47; border-color: #374151; color: #fff; }
+        body.dark-mode .res-row { border-bottom-color: #374151; }
+        body.dark-mode .cl-row { border-bottom-color: #333; }
+        body.dark-mode .item-card { background: #2d2d2d; border-color: #444; }
+        body.dark-mode .item-body { background: #252525; color: #ccc; border-top-color: #444; }
+        body.dark-mode .nav-item { color: #64748b; }
+        body.dark-mode .nav-item.active { color: var(--primary); }
+        body.dark-mode .hist-item { background: #2d2d2d; border-color: #444; }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; outline: none; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            background-color: var(--bg); margin: 0; padding: 0; color: var(--text);
+            height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+        }
+
+        header {
+            background: var(--card); height: 60px; display: flex; align-items: center; justify-content: space-between;
+            padding: 0 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); z-index: 100;
+            border-bottom: 1px solid var(--border); flex-shrink: 0;
+        }
+        .logo-area { display: flex; align-items: center; gap: 10px; }
+        .logo-text { direction: ltr; font-family: sans-serif; font-weight: 900; font-size: 1.1rem; letter-spacing: -0.5px; }
+        .t-blue { color: var(--primary); } .t-red { color: var(--secondary); }
+        .app-info { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; }
+        .clock-style { font-size: 0.7rem; color: var(--primary); font-weight: 600; direction: ltr; }
+        .header-actions { display: flex; align-items: center; gap: 5px; }
+        .icon-btn { background: none; border: none; font-size: 1.2rem; cursor: pointer; padding: 5px; border-radius: 50%; width: 35px; height: 35px; display:flex; align-items:center; justify-content:center; transition: background 0.2s; }
+        
+        main { flex: 1; overflow-y: auto; padding: 15px; padding-bottom: 90px; }
+        .page { display: none; animation: fadeIn 0.2s ease-out; }
+        .page.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+        .card { background: var(--card); border-radius: 16px; padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.03); border: 1px solid var(--border); margin-bottom: 15px; }
+        .card-head { 
+            font-size: 1rem; font-weight: 700; color: var(--primary); margin-bottom: 15px; padding-bottom: 8px; border-bottom: 2px solid #f1f5f9; 
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        body.dark-mode .card-head { border-bottom-color: #333; }
+
+        .help-btn {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white; width: 24px; height: 24px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.9rem; font-weight: bold; cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2); transition: transform 0.2s;
+        }
+        .help-btn:active { transform: scale(0.9); }
+
+        .err-msg { color: var(--danger); font-size: 0.85rem; font-weight: 700; margin-top: 5px; display: none; }
+
+        #helpModal {
+            display: none; position: fixed; inset: 0; z-index: 2000;
+            background: rgba(0, 0, 0, 0.4); backdrop-filter: blur(5px);
+            align-items: center; justify-content: center; padding: 20px;
+            animation: fadeIn 0.2s ease-out;
+        }
+        .help-content {
+            background: var(--card); width: 100%; max-width: 400px;
+            border-radius: 20px; padding: 25px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3); border: 1px solid var(--border);
+            max-height: 80vh; overflow-y: auto; position: relative;
+        }
+        .help-content h3 { margin-top: 0; color: var(--primary); border-bottom: 2px solid #f1f5f9; padding-bottom: 12px; }
+        .help-content p { font-size: 0.95rem; line-height: 1.6; color: var(--text); margin-bottom: 12px; }
+        .help-content b { color: var(--secondary); }
+        .close-help { 
+            position: absolute; top: 15px; left: 15px; background: #f1f5f9; border: none; 
+            width: 30px; height: 30px; border-radius: 50%; cursor: pointer; 
+            color: #64748b; font-size: 1.2rem; display:flex; align-items:center; justify-content:center;
+        }
+        body.dark-mode .close-help { background: #333; color: #fff; }
+
+        label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.9rem; color: var(--text); opacity: 0.9; }
+        input, select, textarea {
+            width: 100%; height: 44px; padding: 0 15px; font-size: 1rem;
+            border: 1px solid var(--border); border-radius: 10px; background: var(--input-bg);
+            text-align: center; margin-bottom: 15px; -webkit-appearance: none;
+            color: var(--text); font-weight: 600; font-family: inherit;
+        }
+        input.invalid, select.invalid, textarea.invalid { border-color: var(--danger); background-color: rgba(239, 68, 68, 0.05); }
+
+        textarea { height: 80px; padding: 10px; resize: none; text-align: right; }
+        input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0,72,145,0.15); }
+        .row-inputs { display: flex; gap: 10px; }
+
+        .res-box { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 12px; padding: 10px 15px; margin-top: 10px; }
+        .res-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #e0f2fe; }
+        .res-row:last-child { border: none; }
+        .lbl { font-size: 0.9rem; color: var(--text); font-weight: 500; }
+        .val { font-family: monospace; font-size: 1.2rem; font-weight: 800; color: var(--primary); direction: ltr; }
+        .val.err { color: var(--danger); font-size: 1rem; }
+
+        .action-btn { display: block; width: 100%; padding: 14px; background: var(--primary); color: #fff; border: none; border-radius: 12px; font-weight: 700; font-size: 1rem; cursor: pointer; margin-top: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .sec-btn { background: var(--card); color: var(--primary); border: 2px solid var(--primary); padding: 12px; border-radius: 12px; font-weight: 700; cursor: pointer; width: 100%; text-align: center; margin-top: 10px; }
+
+        .conv-nav { display: flex; background: var(--border); padding: 4px; border-radius: 12px; margin-bottom: 20px; overflow-x: auto; }
+        .c-btn { flex: 1; text-align: center; padding: 10px; font-size: 0.85rem; font-weight: 600; color: #64748b; border-radius: 10px; cursor: pointer; white-space: nowrap; transition: background 0.2s; }
+        .c-btn.active { background: var(--card); color: var(--primary); box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .conv-panel { display: none; }
+        .conv-panel.active { display: block; animation: fadeIn 0.2s; }
+
+        #whiteScreen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: white; z-index: 9999; display: none; }
+
+        .nav-bar { position: fixed; bottom: 0; left: 0; right: 0; height: 65px; background: rgba(255,255,255,0.98); border-top: 1px solid var(--border); display: flex; justify-content: space-around; align-items: center; z-index: 1000; padding-bottom: env(safe-area-inset-bottom); box-shadow: 0 -4px 20px rgba(0,0,0,0.05); }
+        .nav-item { border: none; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #94a3b8; font-size: 0.7rem; width: 100%; height: 100%; cursor: pointer; }
+        .nav-item svg { width: 24px; height: 24px; fill: currentColor; margin-bottom: 4px; }
+        .nav-item.active { color: var(--primary); font-weight: 700; }
+
+        .radio-box { display: flex; justify-content: center; gap: 10px; margin-bottom: 20px; background: #f1f5f9; padding: 5px; border-radius: 50px; }
+        .radio-lbl { padding: 8px 16px; border-radius: 20px; cursor: pointer; font-weight: 600; font-size: 0.9rem; color: #64748b; transition: 0.3s; }
+        .radio-lbl.selected { background: #fff; color: var(--primary); box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .clean-res { font-family: monospace; font-size: 1.5rem; font-weight: 800; color: var(--primary); direction: ltr; display: block; text-align: left; }
+
+        .cl-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #f1f5f9; }
+        .cl-label { font-weight: 500; font-size: 0.95rem; width: 55%; }
+        .cl-status { width: 40%; }
+        .cl-select { height: 35px; width: 100%; font-size: 0.85rem; padding: 0 5px; border-radius: 8px; font-weight: bold; border: 1px solid #ccc; }
+        .status-def { border-color: var(--border); color: #64748b; }
+        .status-ok { background-color: #dcfce7; border-color: var(--success); color: #065f46; } 
+        .status-no { background-color: #fee2e2; border-color: var(--danger); color: #991b1b; }
+        .status-part { background-color: #fef3c7; border-color: var(--warning); color: #92400e; }
+        
+        .hist-item { background: #fff; border: 1px solid #e2e8f0; border-right: 4px solid var(--primary); border-radius: 10px; padding: 12px; margin-bottom: 10px; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .hist-item:active { transform: scale(0.98); background: #f8fafc; }
+        .hist-date { font-size: 0.75rem; color: #64748b; margin-bottom: 4px; }
+        
+        .elec-table { width: 100%; border-collapse: collapse; margin-top: 10px; display: none; font-size: 0.85rem; }
+        .elec-table th, .elec-table td { border: 1px solid var(--border); padding: 8px; text-align: center; }
+        .elec-table th { background: #f1f5f9; color: var(--primary); }
+        body.dark-mode .elec-table th { background: #333; color: #fff; }
+
+        .item-card { background: #fff; border: 1px solid #e2e8f0; border-right: 4px solid var(--success); border-radius: 8px; margin-bottom: 8px; overflow: hidden; cursor: pointer; }
+        .item-head { padding: 15px; font-weight: 700; display: flex; justify-content: space-between; color: var(--text); }
+        .item-body { display: none; padding: 15px; background: #fdfdfd; border-top: 1px solid #f1f5f9; color: var(--text); line-height: 1.5; opacity: 0.9; }
+        .item-card.open .item-body { display: block; }
+        .item-card.open .item-head { background: rgba(16, 185, 129, 0.1); color: var(--success); }
+        .contact-item { background: var(--card); padding: 12px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .c-details { display: flex; flex-direction: column; }
+        .c-actions a { text-decoration: none; font-size: 1.4rem; margin-left: 10px; }
+        .search-sticky { position: sticky; top: 0; background: var(--bg); padding-bottom: 10px; z-index: 10; transition: background 0.3s; }
+        .google-btn { display: block; width: 100%; padding: 12px; border: 2px solid var(--primary); color: var(--primary); border-radius: 10px; font-weight: 700; text-decoration: none; margin-top: 10px; text-align:center; }
+        
+        #dictList { padding-bottom: 80px; }
+
+        /* === COMPACT DASHBOARD === */
+        #dashboardOverlay{ position: fixed; inset: 5%; z-index: 1100; background: rgba(255,255,255,0.98); border-radius: 12px; box-shadow: 0 20px 40px rgba(2,6,23,0.3); display:none; flex-direction:column; padding:15px; overflow:hidden; }
+        #dashboardOverlay h3{ margin:0 0 10px 0; color:var(--primary); font-size:1.1rem; text-align:center; border-bottom:1px solid #eee; padding-bottom:8px; }
+        #dashContent { overflow-y: auto; flex:1; }
+        #dashboardClose{ position:absolute; top:10px; left:12px; background:none; border:none; font-size:20px; cursor:pointer; }
+        
+        .dash-table { width:100%; border-collapse: collapse; font-size:0.85rem; margin-bottom:15px; }
+        .dash-table th, .dash-table td { text-align: right; padding: 6px; border-bottom: 1px solid #eee; }
+        .dash-table th { color:#64748b; font-weight:600; }
+        .dash-table td { font-weight:700; color:var(--text); }
+        .dash-hl { color:var(--primary) !important; font-weight:800 !important; }
+
+        .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 15px; }
+        .mini-stat { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 8px; text-align: center; }
+        .mini-stat .num { font-size: 1.1rem; font-weight: 800; color: var(--primary); }
+        .mini-stat .lbl { font-size: 0.75rem; color: #64748b; }
+
+        /* === NEW CSS (ONLY FOR REQUESTED FEATURES) === */
+        /* Search Bar for History */
+        .hist-search {
+            width: 100%; padding: 12px; border: 1px solid var(--border);
+            border-radius: 8px; margin-bottom: 15px; font-size: 1rem;
+        }
+        /* Voice Button Wrapper */
+        .input-wrapper { position: relative; }
+        .voice-btn {
+            position: absolute; left: 8px; bottom: 18px;
+            background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 50%;
+            width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;
+            font-size: 1.1rem; cursor: pointer; color: #64748b; z-index: 10;
+        }
+        .voice-btn.recording { background: #fee2e2; color: #ef4444; border-color: #ef4444; animation: pulse 1s infinite; }
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); } 100% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); } }
+        /* Make space for the button in textarea */
+        textarea { padding-left: 45px; }
+        
+    </style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#004891">
+</head>
+<body onload="loadState(); initPWA();">
+
+<div id="whiteScreen" onclick="toggleFlash(false)"></div>
+
+<div id="helpModal" onclick="if(event.target===this) closeHelp()">
+    <div class="help-content">
+        <button class="close-help" onclick="closeHelp()">✕</button>
+        <h3 id="helpTitle"></h3>
+        <div id="helpBody"></div>
+        <button class="action-btn" onclick="closeHelp()" style="margin-top:20px;">הבנתי, תודה</button>
+    </div>
+</div>
+
+<header>
+    <div class="header-content">
+        <div class="logo-area">
+            <div class="logo-text" id="txtLogo">
+                <span class="t-blue">MASHAV</span><span class="t-red">-ARDAN</span>
+            </div>
+        </div>
+        <div class="header-actions">
+            <div class="app-info">
+                <div id="liveClock" class="clock-style"></div>
+            </div>
+            <button class="icon-btn" onclick="showDashboard()" title="דשבורד">📊</button>
+            <button class="icon-btn" onclick="toggleFlash(true)" style="color:#fbbf24;">🔦</button>
+            <button class="icon-btn theme-btn" onclick="toggleTheme()" id="themeIcon">🌙</button>
+        </div>
+    </div>
+</header>
+
+<div id="dashboardOverlay" role="dialog" aria-hidden="true">
+    <button id="dashboardClose" onclick="document.getElementById('dashboardOverlay').style.display='none'">✖</button>
+    <h3>מבט מנהלים</h3>
+    <div id="dashContent">
+        <div class="stat-grid">
+            <div class="mini-stat"><div class="num" id="dash_total">0</div><div class="lbl">סה"כ דוחות</div></div>
+            <div class="mini-stat"><div class="num" id="dash_week">0</div><div class="lbl">השבוע</div></div>
+            <div class="mini-stat"><div class="num" id="dash_projects">0</div><div class="lbl">פרויקטים</div></div>
+            <div class="mini-stat"><div class="num" id="dash_issues">0</div><div class="lbl">ריג'קטים</div></div>
+        </div>
+
+        <div style="font-weight:700; font-size:0.9rem; margin-bottom:5px; color:var(--primary);">סטטיסטיקת קבלנים:</div>
+        <table class="dash-table">
+            <thead>
+                <tr>
+                    <th>קבלן</th>
+                    <th>דוחות</th>
+                    <th>ריג'קטים</th>
+                    <th>אזורים</th>
+                </tr>
+            </thead>
+            <tbody id="dash_sub_table">
+                </tbody>
+        </table>
+
+        <div style="margin-top:10px;">
+            <div style="font-weight:700; font-size:0.8rem; margin-bottom:5px;">דוח אחרון:</div>
+            <div id="dash_last_txt" style="font-size:0.75rem; color:#666; background:#f9f9f9; padding:5px; border-radius:5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">-</div>
+        </div>
+
+        <div style="margin-top:auto; padding-top:15px;">
+            <button class="sec-btn" onclick="exportHistory()" style="padding:8px; font-size:0.9rem; background:#00695c; color:white; border:none; font-weight:700;">⬇ הורד דוח אקסל מקצועי</button>
+            <button class="sec-btn" style="margin-top:8px; padding:8px; font-size:0.9rem; color:red; border-color:red;" onclick="clearHistory()">🗑️ מחק הכל</button>
+        </div>
+    </div>
+</div>
+
+<main>
+    <div id="p-pipe" class="page">
+        <div class="card">
+            <div class="card-head">
+                חישוב קוטר ובידוד
+                <div class="help-btn" onclick="showHelp('pipeDia')">?</div>
+            </div>
+            <label>קוטר צנרת (אינץ'):</label>
+            <select id="pipeSel" onchange="calcPipe()">
+                <option value="0">בחר מידה...</option>
+                <option value="0.5">1/2 צול</option>
+                <option value="0.75">3/4 צול</option>
+                <option value="1">1 צול</option>
+                <option value="1.25">צול ורבע</option>
+                <option value="1.5">צול וחצי</option>
+                <option value="2">2 צול</option>
+                <option value="2.5">2.5 צול</option>
+                <option value="3">3 צול</option>
+                <option value="4">4 צול</option>
+                <option value="5">5 צול</option>
+                <option value="6">6 צול</option>
+                <option value="8">8 צול</option>
+                <option value="10">10 צול</option>
+            </select>
+            <label>בידוד (לחישוב קידוח):</label>
+            <select id="insSel" onchange="calcPipe()">
+                <option value="0">ללא בידוד</option>
+                <optgroup label="גומי שחור / ארמופלקס">
+                    <option value="9">9 מ"מ</option>
+                    <option value="13">13 מ"מ</option>
+                    <option value="19">19 מ"מ</option>
+                    <option value="25">25 מ"מ (1 אינץ')</option>
+                    <option value="30">30 מ"מ</option>
+                    <option value="40">40 מ"מ</option>
+                    <option value="50">50 מ"מ (2 אינץ')</option>
+                </optgroup>
+                <optgroup label="צמר זכוכית">
+                    <option value="25">25 מ"מ (1 אינץ')</option>
+                    <option value="50">50 מ"מ (2 אינץ')</option>
+                </optgroup>
+            </select>
+            <div class="res-box">
+                <div class="res-row"><span class="lbl">קוטר נטו (ס"מ)</span><span class="val" id="r_net">0</span></div>
+                <div class="res-row" style="font-weight:bold;"><span class="lbl" style="font-weight:bold;">קוטר כולל בידוד (ס"מ)</span><span class="val" id="r_total">0</span></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-head">
+                תמיכות (שלות)
+                <div class="help-btn" onclick="showHelp('pipeSup')">?</div>
+            </div>
+            <div class="row-inputs">
+                <div style="width:50%">
+                    <label>סוג צנרת:</label>
+                    <select id="matSel" onchange="updateSupOpts()">
+                        <option value="metal">ברזל / נחושת</option>
+                        <option value="ppr">PPR</option>
+                    </select>
+                </div>
+                <div style="width:50%">
+                    <label>התקנה:</label>
+                    <select id="installPos" onchange="calcSup()">
+                        <option value="hor">אופקי (תקרה)</option>
+                        <option value="ver">אנכי (פיר)</option>
+                    </select>
+                </div>
+            </div>
+            <label>קוטר הצנרת:</label>
+            <select id="supDia" onchange="calcSup()"></select>
+            <label>אורך הקו (מטר):</label>
+            <input type="number" inputmode="decimal" id="sLen" placeholder="לדוגמה: 15" oninput="calcSup()">
+            <div class="res-box">
+                <div class="res-row"><span class="lbl">מרווח מקסימלי</span><span class="val" id="s_dist">0 מ'</span></div>
+                <div class="res-row"><span class="lbl">סה"כ תמיכות</span><span class="val" id="s_qty">0</span></div>
+                <div class="err-msg" id="sup_err"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="p-air" class="page">
+        <div class="conv-nav">
+            <div class="c-btn active" onclick="setSubPage('air', 'duct', this)">תעלות</div>
+            <div class="c-btn" onclick="setSubPage('air', 'vel', this)">מהירות</div>
+            <div class="c-btn" onclick="setSubPage('air', 'load', this)">תפוקה</div>
+            <div class="c-btn" onclick="setSubPage('air', 'eff', this)">יעילות</div>
+        </div>
+
+        <div id="air-duct" class="conv-panel active">
+            <div class="card">
+                <div class="card-head">
+                    חישוב שטח חתך
+                    <div class="help-btn" onclick="showHelp('ductArea')">?</div>
+                </div>
+                <div class="row-inputs">
+                    <input type="number" inputmode="decimal" id="dW" placeholder="רוחב (W) ס''מ" oninput="calcDuct()">
+                    <input type="number" inputmode="decimal" id="dH" placeholder="גובה (H) ס''מ" oninput="calcDuct()">
+                </div>
+                <div class="res-box">
+                    <div class="res-row"><span class="lbl">שטח חתך (מ"ר)</span><span class="val" id="d_area">0</span></div>
+                    <div class="err-msg" id="duct_err"></div>
+                </div>
+                <div id="d_alt" style="margin-top:10px; display:flex; flex-wrap:wrap; gap:8px;"></div>
+            </div>
+
+            <div class="card" style="border-top:4px solid var(--secondary);">
+                <div class="card-head">
+                    המרה: עגול ⟷ מרובע
+                    <div class="help-btn" onclick="showHelp('ductConv')">?</div>
+                </div>
+                <div class="radio-box">
+                    <div class="radio-lbl selected" id="opt-cm" onclick="setUnit('cm')">סנטימטר (CM)</div>
+                    <div class="radio-lbl" id="opt-in" onclick="setUnit('in')">אינץ' (IN)</div>
+                </div>
+                <label id="lblDia">קוטר תעלה עגולה (ס"מ):</label>
+                <input type="number" inputmode="decimal" id="cDia" placeholder="קוטר..." oninput="calcRoundToRect()">
+                <div style="text-align:center; font-size:1.5rem; color:#aaa; margin:5px 0 15px;">⬇⬆</div>
+                <label id="lblRect">מידות תעלה מרובעת (ס"מ):</label>
+                <div class="row-inputs">
+                    <input type="number" inputmode="decimal" id="cW" placeholder="רוחב" oninput="calcRectToRound()">
+                    <input type="number" inputmode="decimal" id="cH" placeholder="גובה" oninput="calcRectToRound()">
+                </div>
+                <div class="res-box" style="border-color:#38bdf8; background:#f0f9ff;">
+                    <div class="res-row" style="border:none; padding-bottom:5px;">
+                        <span class="lbl">תוצאה:</span>
+                    </div>
+                    <div style="text-align:left;">
+                        <span id="c_res" class="clean-res">-</span>
+                        <div class="err-msg" id="conv_err"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="air-vel" class="conv-panel">
+            <div class="card">
+                <div class="card-head">
+                    מחשבון מהירות אוויר
+                    <div class="help-btn" onclick="showHelp('velocity')">?</div>
+                </div>
+                <label>מידות תעלה (ס"מ):</label>
+                <div class="row-inputs">
+                    <input type="number" inputmode="decimal" id="vW" placeholder="רוחב" oninput="calcVel()">
+                    <input type="number" inputmode="decimal" id="vH" placeholder="גובה" oninput="calcVel()">
+                </div>
+                <label>ספיקה (CFM):</label>
+                <input type="number" inputmode="decimal" id="vCFM" placeholder="כמות אוויר" oninput="calcVel()">
+                
+                <div class="res-box">
+                    <div class="res-row">
+                        <span class="lbl">מהירות (מ'/שנייה)</span>
+                        <span class="val" id="res_vel">0</span>
+                    </div>
+                    <div class="err-msg" id="vel_err"></div>
+                </div>
+                <div id="vel_msg" style="margin-top:10px; font-weight:bold; text-align:center;"></div>
+            </div>
+        </div>
+
+        <div id="air-load" class="conv-panel">
+            <div class="card">
+                <div class="card-head">
+                    חישוב עומס חום
+                    <div class="help-btn" onclick="showHelp('heatLoad')">?</div>
+                </div>
+                <label>שטח החדר (מ"ר):</label>
+                <input type="number" inputmode="decimal" id="roomArea" oninput="calcLoad()">
+                <label>שימוש:</label>
+                <select id="roomType" onchange="calcLoad()">
+                        <option value="750">משרד (750 BTU/m2)</option>
+                    <option value="600">מגורים (600 BTU/m2)</option>
+                    <option value="900">כיתה/אולם (900 BTU/m2)</option>
+                    <option value="2500">חדר שרתים (2500 BTU/m2)</option>
+                </select>
+                <div class="res-box">
+                    <div class="res-row"><span class="lbl">BTU/h נדרש</span><span class="val" id="load_btu">0</span></div>
+                    <div class="res-row"><span class="lbl">טון קירור (TR)</span><span class="val" id="load_tr">0</span></div>
+                    <div class="err-msg" id="load_err"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="air-eff" class="conv-panel">
+            <div class="card">
+                <div class="card-head">
+                    🌡️ בדיקת יעילות (Delta T)
+                    <div class="help-btn" onclick="showHelp('deltaT')">?</div>
+                </div>
+                <div class="row-inputs">
+                    <input type="number" inputmode="decimal" id="tempIn" placeholder="כניסת אוויר C°" oninput="calcEff()">
+                    <input type="number" inputmode="decimal" id="tempOut" placeholder="אספקת אוויר C°" oninput="calcEff()">
+                </div>
+                <div class="res-box">
+                    <div class="res-row">
+                        <span class="lbl">הפרש (Delta T):</span>
+                        <span class="val" id="eff-delta">0</span>
+                    </div>
+                </div>
+                <div id="eff-msg" style="margin-top:10px; font-weight:bold; text-align:center;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="p-site" class="page active">
+        <div class="conv-nav" style="overflow-x:auto;">
+            <div class="c-btn active" onclick="setSubPage('site', 'check', this)">בקרת איכות</div>
+            <div class="c-btn" onclick="setSubPage('site', 'sub', this)">דו"חות קבלנים</div>
+            <div class="c-btn" onclick="setSubPage('site', 'settings', this)">⚙️ הגדרות</div>
+            <div class="c-btn" onclick="setSubPage('site', 'hist', this)">היסטוריה</div>
+            </div>
+
+        <div id="site-check" class="conv-panel active">
+            <div class="card">
+                <label>שם הבודק:</label>
+                <input type="text" id="techName" placeholder="השם שלך" oninput="saveState()">
+                <label>שם הפרויקט:</label>
+                <input type="text" id="projName" placeholder="שם הפרויקט- לדוגמה ג'י סיטי" oninput="saveState()">
+                <label>שם הקומה / אזור:</label>
+                <input type="text" id="floorName" placeholder="מיקום-לדוגמה קומה 1 חדר יטאות" oninput="saveState()">
+                <div id="checklistItems"></div>
+                
+                <div style="margin-top:15px;">
+                    <label>הערות נוספות:</label>
+                    <div class="input-wrapper">
+                        <textarea id="siteNotes" placeholder="רשום הערות חופשיות כאן..." oninput="saveState()"></textarea>
+                        <button class="voice-btn" onclick="startDictation('siteNotes')" title="הכתב">🎤</button>
+                    </div>
+                </div>
+
+                <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;">
+                    <button class="action-btn" onclick="copyReport(false)" style="flex:1;">📋 שלח דו"ח ושמור</button>
+                    <button class="action-btn" onclick="printReport('site')" style="flex:1; background:#d81e28;">📄 הנפק קובץ-PDF</button>
+                    
+                    <button class="action-btn" onclick="copyReport(true)" style="flex:1; background:#546e7a;">💾 שמור בלבד</button>
+                    <button class="sec-btn" onclick="clearForm('site')" style="width:100%;">🔄 נקה טופס ביצוע</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="site-sub" class="conv-panel">
+            <div class="card">
+                <label>שם הפרויקט: <span style="color:red">*</span></label>
+                <input type="text" id="subProj" placeholder="חובה למלא שם פרויקט" oninput="validateSubInput(this); saveStateSub()">
+                <label>קומה / מיקום: <span style="color:red">*</span></label>
+                <input type="text" id="subFloor" placeholder="חובה למלא אזור" oninput="validateSubInput(this); saveStateSub()">
+                <hr style="border:0; border-top:1px dashed #ccc; margin:15px 0;">
+                
+                <label>בחר קבלן:</label>
+                <select id="subType" onchange="renderSubChecklist()">
+                    <option value="none">בחר...</option>
+                    <option value="piping">קבלן צנרת</option>
+                    <option value="tin">קבלן פחחות</option>
+                    <option value="ins">קבלן בידוד</option>
+                    <option value="elec">קבלן חשמל</option>
+                </select>
+
+                <div id="subCheckContainer"></div>
+                
+                <div id="subAddBox" style="display:none; margin-top:15px; border-top:1px dashed #ddd; padding-top:10px; gap:10px;">
+                    <input type="text" id="newSubItem" placeholder="הוסף סעיף..." style="margin:0;">
+                    <button onclick="addSubItem()" style="background:var(--success); color:white; border:none; border-radius:8px; width:50px; font-size:1.5rem;">+</button>
+                </div>
+                
+                <div style="margin-top:15px;">
+                    <label>הערות לקבלן:</label>
+                    <div class="input-wrapper">
+                        <textarea id="subNotes" placeholder="הערות לקבלן..." oninput="saveStateSub()"></textarea>
+                        <button class="voice-btn" onclick="startDictation('subNotes')" title="הכתב">🎤</button>
+                    </div>
+                </div>
+
+                <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;">
+                    <button class="action-btn" onclick="copySubReport(false)" style="background:#00695c; flex:1;">📤 שלח לקבלן</button>
+                    <button class="action-btn" onclick="printReport('sub')" style="flex:1; background:#d81e28;">📄 הדפס / שמור כ-PDF</button>
+                    
+                    <button class="action-btn" onclick="copySubReport(true)" style="background:#546e7a; flex:1;">💾 שמור בלבד</button>
+                    <button class="sec-btn" onclick="clearForm('sub')" style="width:100%;">🔄 נקה טופס קבלן</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="site-settings" class="conv-panel">
+            <div class="card">
+                <div class="card-head">הגדרות טלפונים קבלנים</div>
+                <p style="font-size:0.9rem; color:#666; margin-bottom:15px;">הזן את מספרי הטלפון של הקבלנים לשליחה אוטומטית בוואטסאפ.</p>
+                <div id="contractorPhoneSettings"></div>
+            </div>
+        </div>
+
+        <div id="site-hist" class="conv-panel">
+            <div class="card">
+                <div class="card-head">היסטוריית דוחות</div>
+                <input type="text" id="histSearch" class="hist-search" placeholder="🔍 חפש לפי פרויקט..." onkeyup="filterHistory()">
+                <div id="historyList"></div>
+                <div style="display:flex; gap:8px;">
+                    <button class="sec-btn" onclick="renderHistory()">♻️ רענן</button>
+                    <button class="sec-btn" onclick="clearHistory()" style="color:red; border-color:red;">מחק היסטוריה</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="p-tools" class="page">
+        <div class="conv-nav" style="overflow-x:auto;">
+            <div class="c-btn active" onclick="setSubPage('t', 'elec', this)">חשמל</div>
+            <div class="c-btn" onclick="setSubPage('t', 'pt', this)">סרגל PT</div>
+            <div class="c-btn" onclick="setSubPage('t', 'len', this)">אורך</div>
+            <div class="c-btn" onclick="setSubPage('t', 'pres', this)">לחץ</div>
+            <div class="c-btn" onclick="setSubPage('t', 'dew', this)">נק' טל</div> </div>
+
+        <div id="t-elec" class="conv-panel active">
+            <div class="card">
+                <div class="card-head">
+                    ⚡ מחשבון זרם (A)
+                    <div class="help-btn" onclick="showHelp('elec')">?</div>
+                </div>
+                <label>חיבור:</label>
+                <select id="phaseType" onchange="calcElec()">
+                    <option value="1">חד פאזי (230V)</option>
+                    <option value="3">תלת פאזי (400V)</option>
+                </select>
+                <label>הספק:</label>
+                <div class="row-inputs">
+                    <input type="number" inputmode="decimal" id="pVal" placeholder="ערך" oninput="calcElec()">
+                    <select id="pUnit" onchange="calcElec()">
+                        <option value="w">W</option>
+                        <option value="kw">KW</option>
+                        <option value="hp">HP</option>
+                    </select>
+                </div>
+                <div class="res-box">
+                    <div class="res-row"><span class="lbl">זרם (Amps):</span><span class="val" id="resAmps">0 A</span></div>
+                    <div class="err-msg" id="elec_err"></div>
+                </div>
+                
+                <button class="sec-btn" onclick="toggleElecTable()">📊 הצג טבלת כבלים/זרמים</button>
+                <table id="tblElec" class="elec-table">
+                    <tr><th>שטח חתך (ממ"ר)</th><th>זרם מקסימלי (A)</th></tr>
+                    <tr><td>1.5</td><td>10 - 16</td></tr>
+                    <tr><td>2.5</td><td>16 - 20</td></tr>
+                    <tr><td>4.0</td><td>20 - 25</td></tr>
+                    <tr><td>6.0</td><td>25 - 32</td></tr>
+                    <tr><td>10.0</td><td>32 - 50</td></tr>
+                    <tr><td>16.0</td><td>50 - 63</td></tr>
+                </table>
+            </div>
+        </div>
+
+        <div id="t-pt" class="conv-panel">
+            <div class="card">
+                <div class="card-head">
+                    סרגל לחצים/טמפרטורה
+                    <div class="help-btn" onclick="showHelp('ptChart')">?</div>
+                </div>
+                
+                <label>סוג גז (קרר):</label>
+                <select id="ptGas" onchange="calcPT()" style="margin-bottom:20px;">
+                    <option value="R410A">R410A</option>
+                    <option value="R32">R32</option>
+                    <option value="R22">R22</option>
+                    <option value="R134a">R134a</option>
+                    <option value="R407C">R407C</option>
+                </select>
+                
+                <div class="radio-box">
+                    <div class="radio-lbl selected" id="pt-psi" onclick="setPtUnit('psi')">PSI</div>
+                    <div class="radio-lbl" id="pt-bar" onclick="setPtUnit('bar')">Bar</div>
+                </div>
+
+                <label>לחץ מד (Gauge):</label>
+                <input type="number" inputmode="decimal" id="ptPress" placeholder="הכנס לחץ..." oninput="calcPT()">
+
+                <div class="res-box">
+                    <div class="res-row">
+                        <span class="lbl">טמפ' רוויה (Sat):</span>
+                        <span class="val" id="ptRes">0 °C</span>
+                    </div>
+                </div>
+                <p style="font-size:0.8rem; color:#666; margin-top:10px;">*מחושב ע"פ נקודת רתיחה (Bubble Point).</p>
+            </div>
+        </div>
+
+        <div id="t-len" class="conv-panel">
+            <div class="row-inputs"><input type="number" inputmode="decimal" id="lVal" oninput="cLen()"><select id="lUnit" onchange="cLen()"><option value="m">מטר</option><option value="cm">ס"מ</option><option value="mm">מ"מ</option><option value="in">אינץ' / צול</option></select></div>
+            <div class="res-box"><div class="res-row"><span>מטר</span><span class="val" id="rl_m">0</span></div><div class="res-row"><span>ס"מ</span><span class="val" id="rl_cm">0</span></div><div class="res-row"><span>מ"מ</span><span class="val" id="rl_mm">0</span></div><div class="res-row"><span>אינץ'</span><span class="val" id="rl_in">0</span></div></div>
+        </div>
+        <div id="t-pres" class="conv-panel">
+            <div class="card">
+                <div class="card-head">
+                    המרת לחץ
+                    <div class="help-btn" onclick="showHelp('pressure')">?</div>
+                </div>
+                <div class="row-inputs"><input type="number" inputmode="decimal" id="prVal" oninput="cPres()"><select id="prUnit" onchange="cPres()"><option value="bar">Bar</option><option value="psi">PSI</option><option value="pa">Pascal</option></select></div>
+                <div class="res-box"><div class="res-row"><span>Bar</span><span class="val" id="rp_bar">0</span></div><div class="res-row"><span>PSI</span><span class="val" id="rp_psi">0</span></div><div class="res-row"><span>Pascal</span><span class="val" id="rp_pa">0</span></div></div>
+            </div>
+        </div>
+        <div id="t-dew" class="conv-panel">
+            <div class="card">
+                <div class="card-head">
+                    חישוב נקודת טל (Dew Point)
+                    <div class="help-btn" onclick="showHelp('dewPoint')">?</div>
+                </div>
+                <label>טמפרטורת אוויר (צלזיוס °C):</label>
+                <input type="number" inputmode="decimal" id="t_dry" placeholder="לדוגמה: 25.5" oninput="calcDewPoint()">
+                <label>לחות יחסית (% RH):</label>
+                <input type="number" inputmode="decimal" id="rh_perc" placeholder="לדוגמה: 60" oninput="calcDewPoint()">
+                <div class="res-box">
+                    <div class="res-row"><span class="lbl" style="font-weight:bold;">נקודת טל (Tdp)</span><span class="val" id="r_dewpoint">0.0 °C</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="p-expert" class="page">
+        <div class="conv-nav">
+            <div class="c-btn active" onclick="setSubPage('exp', 'dict', this)">מילון</div>
+            <div class="c-btn" onclick="setSubPage('exp', 'spec', this)">מפרט</div> <div class="c-btn" onclick="setSubPage('exp', 'contacts', this)">אנשי קשר</div>
+            <div class="c-btn" onclick="setSubPage('exp', 'manuals', this)">ספרות</div>
+        </div>
+        <div id="exp-dict" class="conv-panel active">
+            <div class="search-sticky"><input type="text" id="searchTerm" placeholder="חפש מושג..." onkeyup="doSearch()"></div>
+            <div id="dictList"></div>
+            <div id="noRes" style="display:none; text-align:center; padding:20px;">
+                <p>לא מצאתי את הערך שחיפשת ):</p>
+                <a href="#" id="emailLink" class="action-btn" style="background:var(--secondary);">✉️ שלח מייל לצוות</a>
+                <a href="#" id="gLink" target="_blank" class="google-btn">🔍 חפש בגוגל</a>
+            </div>
+            <div style="height:60px;"></div>
+        </div>
+
+        <div id="exp-spec" class="conv-panel">
+            <div id="specList"></div>
+        </div>
+
+        <div id="exp-contacts" class="conv-panel">
+            <div class="card">
+                <input type="text" id="contactSearch" placeholder="חפש איש קשר..." onkeyup="renderContacts()">
+                <div id="contactsList"></div>
+                <div style="margin-top:20px; border-top:1px dashed #ccc; padding-top:15px;">
+                    <label>הוסף איש קשר:</label>
+                    <div class="row-inputs"><input type="text" id="cName" placeholder="שם"><input type="text" id="cRole" placeholder="תפקיד"></div>
+                    <input type="tel" id="cPhone" placeholder="טלפון">
+                    <button class="action-btn" style="margin-top:5px;" onclick="addContact()">שמור</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="exp-manuals" class="conv-panel">
+            <div class="card">
+                <div class="card-head">קישורים שימושיים</div>
+                <a href="https://www.google.com/search?q=המפרט+הכללי+לעבודות+בניה+פרק+15+מיזוג+אוויר+pdf" target="_blank" class="google-btn">📘 המפרט הבינמשרדי (פרק 15)</a>
+                <a href="https://www.google.com/search?q=Daikin+VRV+Service+Manual" target="_blank" class="google-btn">📘 Daikin Manuals</a>
+                <a href="https://www.google.com/search?q=Mitsubishi+Electric+Service+Manual" target="_blank" class="google-btn">📘 Mitsubishi Manuals</a>
+                <a href="https://www.google.com/search?q=Electra+Air+Conditioning+Manual" target="_blank" class="google-btn">📘 Electra Manuals</a>
+            </div>
+        </div>
+    </div>
+</main>
+
+<nav class="nav-bar">
+    <button class="nav-item" onclick="go('p-pipe', this)"><svg viewBox="0 0 24 24"><path d="M19 15h-2V7a3 3 0 0 0-3-3H8a3 3 0 0 0-3 3v8H3v2h18v-2zm-5-8v8H8V7a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1z"/></svg>צנרת</button>
+    <button class="nav-item" onclick="go('p-air', this)"><svg viewBox="0 0 24 24"><path d="M3 5v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2zm16 14H5V5h14v14zm-9-2h2v-4h-2v4zm0-6h2V7h-2v4z"/></svg>אוויר</button>
+    <button class="nav-item active" onclick="go('p-site', this)"><svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>ביצוע</button>
+    <button class="nav-item" onclick="go('p-expert', this)"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z"/></svg>ידע</button>
+    <button class="nav-item" onclick="go('p-tools', this)"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>מחשבונים</button>
+</nav>
+
+<script>
+    // =====================================
+    // === NAV ===
+    // =====================================
+    function go(id, btn) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        btn.classList.add('active');
+        document.querySelector('main').scrollTop = 0;
+    }
+
+    function setSubPage(parentId, subId, btn) {
+        var parent = document.getElementById(parentId === 't' ? 'p-tools' : (parentId === 'exp' ? 'p-expert' : 'p-' + parentId));
+        if(!parent) return;
+        parent.querySelectorAll('.conv-panel').forEach(e => e.classList.remove('active'));
+        parent.querySelectorAll('.c-btn').forEach(e => e.classList.remove('active'));
+        var targetId = (parentId === 't') ? 't-' + subId : (parentId === 'exp') ? 'exp-' + subId : parentId + '-' + subId;
+        document.getElementById(targetId).classList.add('active');
+        btn.classList.add('active');
+        if(subId === 'hist') renderHistory();
+        if(subId === 'settings') renderContractorPhoneSettings(); 
+        if(subId === 'dew' || subId === 'len' || subId === 'elec') {
+            if(document.getElementById('t_dry')) calcDewPoint();
+        }
+    }
+
+    // =====================================
+    // === VALIDATION HELPER ===
+    // =====================================
+    function validateAndError(inputIds, errorId) {
+        let isValid = true;
+        let errEl = document.getElementById(errorId);
+        
+        inputIds.forEach(id => {
+            let el = document.getElementById(id);
+            if(!el) return;
+            let val = parseFloat(el.value);
+            if(el.value !== "" && val < 0) {
+                el.classList.add('invalid');
+                isValid = false;
+            } else {
+                el.classList.remove('invalid');
+            }
+        });
+
+        if(!isValid) {
+            if(errEl) {
+                errEl.innerText = "שגיאה: ערך לא חוקי";
+                errEl.style.display = "block";
+            }
+        } else {
+            if(errEl) {
+                errEl.style.display = "none";
+                errEl.innerText = "";
+            }
+        }
+        return isValid;
+    }
+
+    function validateSubInput(el) {
+        if(el.value.trim() === "") {
+            el.classList.add('invalid');
+        } else {
+            el.classList.remove('invalid');
+        }
+    }
+
+    // =====================================
+    // === HELP MODAL LOGIC ===
+    // =====================================
+    function showHelp(key) {
+        const data = {
+            'pipeDia': { t: "קוטר כולל בידוד", b: "<b>למה זה חשוב?</b><br>הקוטר הכולל (צנרת + בידוד) נחוץ לקביעת גודל הפתחים בקירות (קידוחים) ובחירת גודל הקונכיות (שלות) לתלייה.<br><br><b>הערה:</b> קידוח קטן מדי ימעך את הבידוד, ויפגע ביעילותו ואף עלולה לגרום להזעה (עיבוי)." },
+            'pipeSup': { t: "תמיכות צנרת", b: "<b>עקרון מנחה:</b><br>מרווח תמיכה תקין מונע מהצנרת לקבל 'בטן' (Sagging). שקעים בצנרת גורמים להצטברות שמן/נוזל ולזרימה לא תקינה.<br><br><b>טיפ:</b> בצנרת פלסטיק (PPR) המרווחים קטנים יותר מאשר בנחושת/ברזל כי היא גמישה יותר." },
+            'ductArea': { t: "שטח חתך תעלות", b: "<b>הסבר:</b><br>שטח החתך קובע את מהירות האוויר. שטח קטן מדי = מהירות גבוהה ורעש. שטח גדול מדי = מהירות נמוכה ופיזור אוויר לא יעיל.<br><br><b>נוסחה:</b> רוחב X גובה (בסנטימטרים) לחלק ל-10,000 נותן מטר רבוע." },
+            'ductConv': { t: "המרה: עגול/מרובע", b: "<b>שימוש:</b><br>מחשבון זה מוצא קוטר של תעלה עגולה שיהיו לה אותם נתוני זרימה (ספיקה והפסד חיכוך) כמו לתעלה מלבנית נתונה.<br>נקרא גם 'קוטר אקוויוולנטי' (Equivalent Diameter)." },
+            'heatLoad': { t: "עומס חום (BTU/TR)", b: "<b>הגדרה:</b><br>כמות האנרגיה שיש לסלק מהחדר כדי לקרר אותו. <br>12,000 BTU/h שווים ל-1 טון קירור (TR).<br><br><b>כלל אצבע:</b><br>משרד: 750 BTU למ''ר<br>חדר שרתים: 2500 BTU למ''ר." },
+            'deltaT': { t: "יעילות (Delta T)", b: "<b>הגדרה:</b> הפרש הטמפרטורה בין האוויר שנכנס למזגן (יניקה) לאוויר שיוצא ממנו (אספקה).<br><br><b>טווח תקין:</b> 10°C עד 14°C.<br>הפרש נמוך מדי מעיד לרוב על חוסר גז, סוללה מלוכלכת או בעיית מדחס." },
+            'elec': { t: "חישוב זרם (Amps)", b: "<b>חוק אוהם:</b><br>זרם (A) = הספק (W) חלקי מתח (V).<br><br><b>בתלת-פאזי:</b> מחלקים גם בשורש 3 (1.73).<br>הזרם הוא הגורם הקובע את עובי הכבל והמפסק הנדרש." },
+            'pressure': { t: "יחידות לחץ", b: "<b>הבדלים:</b><br><b>Pascal (Pa):</b> יחידה קטנה מאוד, משמשת ללחץ סטטי בתעלות.<br><b>Bar/PSI:</b> יחידות גדולות, משמשות ללחץ גז/מים.<br><br>1 Bar = 100,000 Pascal." },
+            'dewPoint': { t: "נקודת טל (Dew Point)", b: "<b>הגדרה:</b><br>הטמפרטורה שבה הלחות באוויר הופכת למים (עיבוי).<br><br><b>משמעות:</b><br>אם טמפרטורת הצנרת תהיה נמוכה מנקודת הטל, המים באוויר יתעבו עליה (הזעה). זהו הנתון הקריטי ביותר למניעת נזילות עיבוי." },
+            'ptChart': { t: "סרגל לחצים/טמפרטורה", b: "<b>שימוש:</b><br>ממיר את לחץ הגז לטמפרטורת הרוויה שלו (Saturation Temp).<br>משמש לבדיקת שחון (Superheat) וקירור יתר (Subcooling).<br><br><b>טיפ:</b> הלחץ במד (Gauge) הוא הלחץ שמעל הלחץ האטמוספרי." },
+            'velocity': { t: "מהירות אוויר", b: "<b>חשיבות:</b><br>מהירות גבוהה מדי גורמת לרעש בתעלות. מהירות נמוכה מדי גורמת לבזבוז מקום ועלות.<br><br><b>טווחים מומלצים:</b><br>תעלה ראשית: 5-8 מ'/שנייה<br>הסתעפות לחדר: 3-5 מ'/שנייה" }
+        };
+        
+        let c = data[key];
+        if(c) {
+            document.getElementById('helpTitle').innerHTML = c.t;
+            document.getElementById('helpBody').innerHTML = c.b;
+            document.getElementById('helpModal').style.display = 'flex';
+        }
+    }
+    function closeHelp(){ document.getElementById('helpModal').style.display = 'none'; }
+
+    // =====================================
+    // === CALC ===
+    // =====================================
+    function calcPipe() {
+        var s=document.getElementById('pipeSel').value, ins=parseFloat(document.getElementById('insSel').value);
+        var map={"0.5":21.3,"0.75":26.7,"1":33.4,"1.25":42.2,"1.5":48.3,"2":60.3,"2.5":73.0,"3":88.9,"4":114.3,"5":141.3,"6":168.3,"8":219.1,"10":273.0};
+        if(s==0||!map[s]) { document.getElementById('r_net').innerText="0"; document.getElementById('r_total').innerText="0"; return; }
+        var d=map[s]; document.getElementById('r_net').innerText=(d/10).toFixed(2); document.getElementById('r_total').innerText=((d+(ins*2))/10).toFixed(2);
+    }
+    function updateSupOpts() {
+        var t=document.getElementById('matSel').value, s=document.getElementById('supDia'); s.innerHTML="";
+        if(t==='metal'){ s.add(new Option("עד 3/4 צול", "1.5")); s.add(new Option("1 עד 2 צול", "2.5")); s.add(new Option("2.5 עד 4 צול", "3.0")); s.add(new Option("5 צול ומעלה", "4.0")); }
+        else{ s.add(new Option("PPR 20-25 מ\"מ", "0.6")); s.add(new Option("PPR 32-40 מ\"מ", "0.8")); s.add(new Option("PPR 50-63 מ\"מ", "1.0")); s.add(new Option("PPR 75-110 מ\"מ", "1.2")); }
+        calcSup();
+    }
+    function calcSup(){
+        if(!validateAndError(['sLen'], 'sup_err')) {
+             document.getElementById('s_dist').innerText="0"; document.getElementById('s_qty').innerText="0"; return;
+        }
+        var d=parseFloat(document.getElementById('supDia').value), l=parseFloat(document.getElementById('sLen').value), m=(document.getElementById('installPos').value==='ver')?1.5:1.0;
+        document.getElementById('s_dist').innerText=(d*m).toFixed(1)+" מ'"; document.getElementById('s_qty').innerText=(l>0)?Math.ceil(l/(d*m))+1:0;
+    }
+    updateSupOpts();
+
+    function calcDuct(){
+        if(!validateAndError(['dW', 'dH'], 'duct_err')) {
+            document.getElementById('d_area').innerText="0"; document.getElementById('d_alt').innerHTML=""; return;
+        }
+        var w=parseFloat(document.getElementById('dW').value)||0, h=parseFloat(document.getElementById('dH').value)||0;
+        document.getElementById('d_area').innerText=((w*h)/10000).toFixed(2);
+        var b=document.getElementById('d_alt'); b.innerHTML="";
+        if(w*h>0){ var acm=w*h; for(var nw=10;nw<=250;nw+=5){ var nh=acm/nw; if(Math.abs(nh%5)<0.1 && nh>=10 && nw!==w){ b.innerHTML+=`<div style="background:#f1f5f9;padding:8px 12px;border-radius:20px;margin:5px;cursor:pointer;border:1px solid #ddd;" onclick="setD(${nw},${Math.round(nh)})">${nw}x${Math.round(nh)}</div>`; }}}
+    }
+    function setD(w,h){document.getElementById('dW').value=w;document.getElementById('dH').value=h;calcDuct();}
+
+    var cUnit='cm';
+    function setUnit(u) { cUnit=u; document.getElementById('opt-cm').className=u==='cm'?'radio-lbl selected':'radio-lbl'; document.getElementById('opt-in').className=u==='in'?'radio-lbl selected':'radio-lbl'; var d=document.getElementById('lblDia'), r=document.getElementById('lblRect'); if(u==='cm'){d.innerText="קוטר תעלה עגולה (ס\"מ):"; r.innerText="מידות תעלה מרובעת (ס\"מ):";} else {d.innerText="קוטר תעלה עגולה (אינץ'):"; r.innerText="מידות תעלה מרובעת (אינץ'):";} document.getElementById('cDia').value=""; document.getElementById('cW').value=""; document.getElementById('cH').value=""; document.getElementById('c_area').innerText="0"; document.getElementById('c_res').innerText="-"; }
+    
+    function calcRoundToRect() { 
+        if(!validateAndError(['cDia'], 'conv_err')) return;
+        var d=parseFloat(document.getElementById('cDia').value); if(!d)return; var r=d/2; var a=Math.PI*r*r; var s=Math.sqrt(a).toFixed(1); if(cUnit==='cm'){ document.getElementById('c_area').innerText=(a/10000).toFixed(3)+" מ\"ר"; document.getElementById('c_res').innerText=s+" x "+s+" cm"; } else{ document.getElementById('c_area').innerText=(a/144).toFixed(3)+" sq.ft"; document.getElementById('c_res').innerText=s+" x "+s+" in"; } }
+    
+    function calcRectToRound() { 
+        if(!validateAndError(['cW', 'cH'], 'conv_err')) return;
+        var w=parseFloat(document.getElementById('cW').value), h=parseFloat(document.getElementById('cH').value); if(!w||!h)return; var a=w*h; var d=2*Math.sqrt(a/Math.PI); if(cUnit==='cm'){ document.getElementById('c_area').innerText=(a/10000).toFixed(3)+" מ\"ר"; document.getElementById('c_res').innerText="Ø "+d.toFixed(1)+" cm"; } else{ document.getElementById('c_area').innerText=(a/144).toFixed(3)+" sq.ft"; document.getElementById('c_res').innerText="Ø "+d.toFixed(1)+" in"; } }
+    
+    function calcLoad(){ 
+        if(!validateAndError(['roomArea'], 'load_err')) return;
+        var a=parseFloat(document.getElementById('roomArea').value)||0, f=parseFloat(document.getElementById('roomType').value), b=a*f; document.getElementById('load_btu').innerText=b.toLocaleString(); document.getElementById('load_tr').innerText=(b/12000).toFixed(1); }
+    
+    function calcEff(){ var i=parseFloat(document.getElementById('tempIn').value), o=parseFloat(document.getElementById('tempOut').value); if(!isNaN(i) && !isNaN(o)){ var d=i-o; document.getElementById('eff-delta').innerText=d.toFixed(1); var m=document.getElementById('eff-msg'); if(d<8) { m.innerText="יעילות נמוכה"; m.style.color="red"; } else if(d>16) { m.innerText="הפרש גבוה מדי"; m.style.color="orange"; } else { m.innerText="תקין ומצוין"; m.style.color="green"; } } }
+    
+    function calcElec() { 
+        if(!validateAndError(['pVal'], 'elec_err')) return;
+        var p=parseFloat(document.getElementById('pVal').value); if(!p) { document.getElementById('resAmps').innerText="0 A"; return; } var u=document.getElementById('pUnit').value, ph=document.getElementById('phaseType').value, w=0; if(u==='w') w=p; else if(u==='kw') w=p*1000; else if(u==='hp') w=p*735.5; var v=(ph==='3')?400:230, f=(ph==='3')?1.732:1; var a=w/(v*f*0.9); document.getElementById('resAmps').innerText=a.toFixed(1)+" A"; }
+    
+    function toggleElecTable(){ var t=document.getElementById('tblElec'); t.style.display=(t.style.display==='none'||t.style.display==='')?'table':'none'; }
+    function cLen(){ var v=parseFloat(document.getElementById('lVal').value)||0,u=document.getElementById('lUnit').value,m=(u=='m')?v:(u=='cm')?v/100:(u=='mm')?v/1000:v*0.0254; document.getElementById('rl_m').innerText=m.toFixed(3); document.getElementById('rl_cm').innerText=(m*100).toFixed(2); document.getElementById('rl_mm').innerText=(m*1000).toFixed(1); document.getElementById('rl_in').innerText=(m/0.0254).toFixed(2); }
+    function cPres(){ var v=parseFloat(document.getElementById('prVal').value)||0,u=document.getElementById('prUnit').value,pa=(u=='pa')?v:(u=='bar')?v*100000:(u=='psi')?v*6894.76:v*101325; document.getElementById('rp_bar').innerText=(pa/100000).toFixed(3); document.getElementById('rp_psi').innerText=(pa/6894.76).toFixed(1); document.getElementById('rp_pa').innerText=pa.toFixed(0); }
+    function toggleFlash(on) { var s=document.getElementById('whiteScreen'); if(!on) s.style.display='none'; else s.style.display='block'; }
+
+    // =====================================
+    // === UPDATED: P-T CHART LOGIC ===
+    // =====================================
+    var currentPtUnit = 'psi'; 
+    function setPtUnit(u) {
+        currentPtUnit = u;
+        document.getElementById('pt-psi').className = u === 'psi' ? 'radio-lbl selected' : 'radio-lbl';
+        document.getElementById('pt-bar').className = u === 'bar' ? 'radio-lbl selected' : 'radio-lbl';
+        calcPT();
+    }
+    function calcPT() {
+        var gas = document.getElementById('ptGas').value;
+        var elP = document.getElementById('ptPress');
+        if(!elP.value || parseFloat(elP.value) <= 0) { document.getElementById('ptRes').innerText = "-"; return; }
+        
+        var pVal = parseFloat(elP.value);
+        var pBar = (currentPtUnit === 'psi') ? (pVal / 14.5038) : pVal;
+        var pAbs = pBar + 1.013; 
+        var t = -999;
+        
+        if(gas === 'R410A') t = (34.8 * Math.log(pAbs)) - 53.5;
+        else if (gas === 'R32') t = (35.2 * Math.log(pAbs)) - 53.0;
+        else if (gas === 'R22') t = (41.0 * Math.log(pAbs)) - 69.0;
+        else if (gas === 'R134a') t = (42.5 * Math.log(pAbs)) - 83.0;
+        else if (gas === 'R407C') t = (38.0 * Math.log(pAbs)) - 63.0;
+
+        if(t > -100 && t < 100) document.getElementById('ptRes').innerText = t.toFixed(1) + " °C";
+        else document.getElementById('ptRes').innerText = "מחוץ לטווח";
+    }
+
+    // =====================================
+    // === AIR VELOCITY LOGIC ===
+    // =====================================
+    function calcVel() {
+        if(!validateAndError(['vW', 'vH', 'vCFM'], 'vel_err')) {
+            document.getElementById('res_vel').innerText="0"; document.getElementById('vel_msg').innerText=""; return;
+        }
+        var w = parseFloat(document.getElementById('vW').value) || 0;
+        var h = parseFloat(document.getElementById('vH').value) || 0;
+        var cfm = parseFloat(document.getElementById('vCFM').value) || 0;
+        
+        if (w > 0 && h > 0 && cfm > 0) {
+            var areaM2 = (w * h) / 10000;
+            var flowM3s = cfm * 0.0004719;
+            var vel = flowM3s / areaM2;
+            var res = document.getElementById('res_vel');
+            var msg = document.getElementById('vel_msg');
+            res.innerText = vel.toFixed(1);
+            if(vel < 3) { msg.innerText = "מהירות נמוכה (בזבוז שטח)"; msg.style.color = "#f59e0b"; } 
+            else if(vel <= 8) { msg.innerText = "מהירות תקינה"; msg.style.color = "#10b981"; } 
+            else { msg.innerText = "מהירות גבוהה (רעש!)"; msg.style.color = "#ef4444"; }
+        }
+    }
+
+    // =====================================
+    // === DEW POINT LOGIC ===
+    // =====================================
+    function calcDewPoint() {
+        const T = parseFloat(document.getElementById('t_dry').value);
+        const RH = parseFloat(document.getElementById('rh_perc').value);
+        if (isNaN(T) || isNaN(RH) || RH < 0 || RH > 100) { document.getElementById('r_dewpoint').innerText = '-'; return; }
+        const a = 17.27, b = 237.7;
+        const gamma = (a * T) / (b + T) + Math.log(RH / 100);
+        const Tdp = (b * gamma) / (a - gamma);
+        document.getElementById('r_dewpoint').innerText = Tdp.toFixed(1) + ' °C';
+    }
+
+    // =====================================
+    // === GPS & SITE ===
+    // =====================================
+    function getLocationOnce(callback){
+        if(!navigator.geolocation){ callback(null); return; }
+        let called = false;
+        const timer = setTimeout(()=>{ if(!called){ called=true; callback(null); } }, 8000);
+        navigator.geolocation.getCurrentPosition(pos=>{
+            if(called) return;
+            called=true; clearTimeout(timer);
+            callback({lat: pos.coords.latitude, lon: pos.coords.longitude, acc: pos.coords.accuracy});
+        }, err=>{
+            if(called) return;
+            called=true; clearTimeout(timer);
+            callback(null);
+        }, {enableHighAccuracy:true, maximumAge:1000*60, timeout:7000});
+    }
+
+    // =====================================
+    // === SAVE / LOAD ===
+    // =====================================
+    function saveState() { var data={tn:document.getElementById('techName').value,pn:document.getElementById('projName').value,fn:document.getElementById('floorName').value,nt:document.getElementById('siteNotes').value}; localStorage.setItem('mashav_site',JSON.stringify(data)); }
+    function saveStateSub() { var data={p:document.getElementById('subProj').value,f:document.getElementById('subFloor').value,n:document.getElementById('subNotes').value}; localStorage.setItem('mashav_sub',JSON.stringify(data)); }
+    function loadState() {
+        var d1=JSON.parse(localStorage.getItem('mashav_site')); if(d1){document.getElementById('techName').value=d1.tn||"";document.getElementById('projName').value=d1.pn||"";document.getElementById('floorName').value=d1.fn||"";document.getElementById('siteNotes').value=d1.nt||"";}
+        var d2=JSON.parse(localStorage.getItem('mashav_sub')); if(d2){document.getElementById('subProj').value=d2.p||"";document.getElementById('subFloor').value=d2.f||"";document.getElementById('subNotes').value=d2.n||"";}
+        renderContacts(); loadList(dict,'dictList'); loadList(specs,'specList'); renderCL(); renderHistory(); refreshDashboardCounts();
+    }
+
+    function clearForm(type) {
+        if(confirm("לנקות את כל הטופס?")){
+            if(type==='site'){
+                document.getElementById('projName').value=""; document.getElementById('floorName').value=""; document.getElementById('siteNotes').value="";
+                document.querySelectorAll('#checklistItems .cl-select').forEach(s=>{ s.value='none'; colorStatus(s); });
+                saveState();
+            } else {
+                document.getElementById('subProj').value=""; document.getElementById('subFloor').value=""; document.getElementById('subNotes').value="";
+                document.querySelectorAll('#subCheckContainer .cl-select').forEach(s=>{ s.value='none'; colorStatus(s); });
+                saveStateSub();
+            }
+        }
+    }
+
+    function addToHistory(txt, meta) {
+        var hist=JSON.parse(localStorage.getItem('mashav_hist'))||[], entry={date:new Date().toISOString(),txt:txt,meta:meta||{}};
+        hist.unshift(entry); if(hist.length>100)hist.pop(); localStorage.setItem('mashav_hist',JSON.stringify(hist));
+        refreshDashboardCounts();
+    }
+    function renderHistory() {
+        var hist=JSON.parse(localStorage.getItem('mashav_hist'))||[], el=document.getElementById('historyList');
+        if(hist.length===0){el.innerHTML="<p style='text-align:center;color:#888'>אין היסטוריה</p>";return;}
+        var h=""; hist.forEach((item,idx)=>{
+            var short = item.txt.split('\n').slice(0,6).join('\n');
+            h+=`<div class="hist-item" onclick="copyHist(${idx})">
+                    <div class="hist-date">${new Date(item.date).toLocaleString()} | ${(item.meta && item.meta.proj) ? item.meta.proj : ''}</div>
+                    <div style="font-size:0.85rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${short.replace(/\\n/g,' ')}...</div>
+                    <div style="font-size:0.75rem; color:#888; margin-top:5px;">לחץ להעתקה / שיתוף</div>
+                </div>`;
+        });
+        el.innerHTML=h;
+    }
+    function copyHist(idx) {
+        var hist=JSON.parse(localStorage.getItem('mashav_hist'))||[];
+        if(!hist[idx]) return;
+        const item = hist[idx];
+        if(navigator.share){
+            try{
+                navigator.share({text: item.txt}).then(()=>{}).catch(()=>{ copyToClip(item.txt); alert("הועתק לטבלה"); });
+            }catch(e){ copyToClip(item.txt); alert("הועתק"); }
+        } else { copyToClip(item.txt); alert("הועתק!"); }
+    }
+    function clearHistory() { if(confirm("למחוק הכל?")) { localStorage.removeItem('mashav_hist'); renderHistory(); refreshDashboardCounts(); } }
+
+    function similarRecentReport(project, floor){
+        var hist=JSON.parse(localStorage.getItem('mashav_hist'))||[];
+        if(hist.length===0) return null;
+        var last = hist[0];
+        try{
+            var txt = last.txt;
+            if(txt.includes(project) && txt.includes(floor)){
+                var diff = (Date.now() - new Date(last.date).getTime())/1000/60; // דקות
+                return {minutes: Math.round(diff), item:last};
+            }
+        }catch(e){}
+        return null;
+    }
+
+    // =====================================
+    // === SEND REPORTS (Updated with Data Capture) ===
+    // =====================================
+
+    function sendDirectWA(txt, phoneVal) {
+        copyToClip(txt);
+        let cleanPhone = phoneVal ? phoneVal.replace(/[^0-9]/g, '') : '';
+        if(cleanPhone.startsWith('0')) cleanPhone = '972' + cleanPhone.substring(1);
+        let waUrl = `https://api.whatsapp.com/send?${cleanPhone.length>5 ? 'phone='+cleanPhone+'&' : ''}text=${encodeURIComponent(txt)}`;
+        window.open(waUrl, '_blank');
+    }
+
+    function copyReport(onlySave){
+        var f=document.getElementById('floorName').value||"-", p=document.getElementById('projName').value.trim();
+        if(!p){ alert("צריך להזין שם פרויקט לפני שליחה/שמירה"); document.getElementById('projName').focus(); return; }
+        var tn=document.getElementById('techName').value||"";
+        var notes=document.getElementById('siteNotes').value||"";
+        var dt=new Date();
+        var tHeader=`*דו"ח שטח - ${p}*\nתאריך: ${dt.toLocaleString()}\nמבצע: ${tn}\nקומה: ${f}\n----------------\n`;
+        var itemsTxt = "";
+        
+        let checklistData = {};
+        document.querySelectorAll('#checklistItems .cl-row').forEach((row, i) => {
+            let label = row.querySelector('.cl-label').innerText;
+            let select = row.querySelector('select');
+            if(select.value !== 'none') {
+                checklistData[label] = select.value;
+                itemsTxt += `${label}: ${select.options[select.selectedIndex].text}\n`;
+            }
+        });
+        
+        var body = tHeader + itemsTxt + (notes?("\nהערות: "+notes+"\n"):"");
+
+        var sim = similarRecentReport(p,f);
+        if(sim && sim.minutes < 60){
+            if(!confirm(`נמצא דוח דומה שנשלח לפני ${sim.minutes} דקות — לשלוח/לשמור שוב?`)) return;
+        }
+
+        getLocationOnce(function(loc){
+            if(loc) body += `\nמיקום: https://maps.google.com/?q=${loc.lat},${loc.lon}  (דיוק ~${Math.round(loc.acc)}m)\n`;
+            addToHistory(body,{proj:p,floor:f,type:'site',coords:loc, checklistData: checklistData, notes: notes});
+            
+            if(onlySave) {
+                alert("הדוח נשמר בהיסטוריה בהצלחה!");
+            } else {
+                sendDirectWA(body, null);
+            }
+        });
+    }
+
+    function copySubReport(onlySave){
+        var v=document.getElementById('subType').value;
+        if(v==='none'){ alert("בחר סוג קבלן לפני שליחה/שמירה"); return; }
+        var tt=document.getElementById('subType').options[document.getElementById('subType').selectedIndex].text;
+        var p=document.getElementById('subProj').value.trim();
+        var f=document.getElementById('subFloor').value.trim();
+        var elP = document.getElementById('subProj');
+        var elF = document.getElementById('subFloor');
+        
+        if(!p || !f) {
+            if(!p) elP.classList.add('invalid');
+            if(!f) elF.classList.add('invalid');
+            alert("שגיאה: חובה למלא שם פרויקט ומיקום לפני השליחה!");
+            return;
+        } else { elP.classList.remove('invalid'); elF.classList.remove('invalid'); }
+
+        var n=document.getElementById('subNotes').value||"", dt=new Date();
+        var header=`*דו\"ח קבלן: ${tt}*\nתאריך: ${dt.toLocaleString()}\nפרויקט: ${p} | קומה: ${f}\n----------------\n`;
+        var txt = header;
+        var issuesCount = 0;
+        
+        let checklistData = {};
+        document.querySelectorAll('#subCheckContainer .cl-row').forEach((row,i)=>{ 
+            let label = row.querySelector('.cl-label').innerText;
+            let select = row.querySelector('select');
+            if(select.value !== 'none') {
+                checklistData[label] = select.value;
+                txt+=`${label}: ${select.options[select.selectedIndex].text}\n`; 
+                if(select.value === 'no' || select.value === 'part') issuesCount++;
+            }
+        });
+        if(n) txt+=`\nהערות: ${n}\n`;
+
+        var sim = similarRecentReport(p,f);
+        if(sim && sim.minutes < 60){
+            if(!confirm(`נמצא דוח דומה שנשלח לפני ${sim.minutes} דקות — לשלוח שוב?`)) return;
+        }
+
+        getLocationOnce(function(loc){
+            if(loc) txt += `\nמיקום: https://maps.google.com/?q=${loc.lat},${loc.lon}  (דיוק ~${Math.round(loc.acc)}m)\n`;
+            addToHistory(txt,{proj:p,floor:f,type:'sub',coords:loc, subType:tt, issues:issuesCount, checklistData: checklistData, notes: n});
+            
+            if(onlySave) {
+                 alert("הדוח נשמר בהיסטוריה בהצלחה!");
+            } else {
+                let phoneVal = getSubPhone(v); 
+                sendDirectWA(txt, phoneVal);
+            }
+        });
+    }
+
+    // =====================================
+    // === HELPERS ===
+    // =====================================
+    function copyToClip(t){ var e=document.createElement('textarea'); e.value=t; document.body.appendChild(e); e.select(); document.execCommand('copy'); document.body.removeChild(e); }
+
+    // =====================================
+    // === SETTINGS (IN SITE) ===
+    // =====================================
+    function getContractorPhones() { return JSON.parse(localStorage.getItem('mashav_sub_phones')) || {}; }
+    function getSubPhone(type) { return getContractorPhones()[type] || ''; }
+
+    function renderContractorPhoneSettings() {
+        const container = document.getElementById('contractorPhoneSettings');
+        if(!container) return;
+        const phones = getContractorPhones();
+        let html = '';
+        const contractorTypes = { 'piping': 'קבלן צנרת', 'tin': 'קבלן פחחות', 'ins': 'קבלן בידוד', 'elec': 'קבלן חשמל' };
+        for (const type in contractorTypes) {
+            const name = contractorTypes[type];
+            const currentPhone = phones[type] || '';
+            html += `
+                <div style="border:1px solid #e2e8f0; padding:12px; border-radius:8px; margin-bottom:15px; background:var(--bg);">
+                    <label style="font-weight:700;">${name}:</label>
+                    <div style="display:flex; gap:10px;">
+                        <input type="tel" id="setting_${type}" value="${currentPhone}" placeholder="הכנס מספר טלפון (05X-XXXXXXX)" 
+                               oninput="saveSettingsPhone('${type}', this.value)" 
+                               style="flex: 1; margin:0 0 5px 0; text-align:left; direction:ltr;">
+                        <button class="sec-btn" onclick="pickContact('${type}')" style="width:auto; margin:0; padding:0 15px; border-color:var(--primary);">📒 בחר</button>
+                    </div>
+                </div>`;
+        }
+        container.innerHTML = html;
+    }
+
+    function saveSettingsPhone(type, num) {
+        var phones = getContractorPhones();
+        phones[type] = num;
+        localStorage.setItem('mashav_sub_phones', JSON.stringify(phones));
+    }
+
+    async function pickContact(type = null) {
+        const isSupported = ('contacts' in navigator && 'ContactsManager' in window);
+        if (isSupported) {
+            try {
+                const props = ['tel'];
+                const opts = { multiple: false };
+                const contacts = await navigator.contacts.select(props, opts);
+                if (contacts.length > 0 && type) {
+                    let num = contacts[0].tel[0];
+                    const inputElement = document.getElementById(`setting_${type}`);
+                    if (inputElement) {
+                        inputElement.value = num;
+                        saveSettingsPhone(type, num); 
+                        alert(`המספר נשמר בהצלחה עבור: ${document.querySelector(`#setting_${type}`).previousElementSibling.innerText}`);
+                    }
+                }
+            } catch (ex) {}
+        } else {
+            alert("דפדפן זה אינו תומך בגישה ישירה לאנשי קשר.\nאנא הזן את המספר ידנית (יישמר אוטומטית בהקלדה).");
+            if (type) document.getElementById(`setting_${type}`).focus();
+        }
+    }
+
+    // =====================================
+    // === CONTACTS & SEARCH ===
+    // =====================================
+    const companyContacts=[{n:"בני פרילינג",r:"מהנדס ראשי",p:"050-0000000"},{n:"משרד ראשי",r:"מזכירות",p:"03-0000000"},{n:"בר פנקסוביץ מהנדס",r:"שטח",p:"050-1234567"}];
+    function renderContacts(){var el=document.getElementById('contactsList'),h="",s=document.getElementById('contactSearch').value.toLowerCase(),u=JSON.parse(localStorage.getItem('myContacts'))||[],a=[...companyContacts,...u];a.forEach((c,i)=>{if(c.n.toLowerCase().includes(s)||c.r.toLowerCase().includes(s)){var d=(i>=companyContacts.length)?`<div style="cursor:pointer;color:#ef4444;padding:5px;" onclick="deleteContact(${i-companyContacts.length})">🗑️</div>`:'';h+=`<div class="contact-item"><div class="c-details"><span class="c-name">${c.n}</span><span class="c-role">${c.r}</span></div><div class="c-actions"><a href="tel:${c.p}">📞</a> ${d}</div></div>`;}});el.innerHTML=h;}
+    function addContact(){var n=document.getElementById('cName').value,r=document.getElementById('cRole').value,p=document.getElementById('cPhone').value;if(n&&p){var u=JSON.parse(localStorage.getItem('myContacts'))||[];u.push({n:n,r:r,p:p});localStorage.setItem('myContacts',JSON.stringify(u));renderContacts();document.getElementById('cName').value="";document.getElementById('cPhone').value="";}}
+    function deleteContact(i){if(confirm('למחוק?')){var u=JSON.parse(localStorage.getItem('myContacts'))||[];u.splice(i,1);localStorage.setItem('myContacts',JSON.stringify(u));renderContacts();}}
+
+    // DICTIONARY & DATA
+    var dict = [
+        {t:"Absolute Pressure", d:"לחץ אבסולוטי - הלחץ הכולל הנמדד ביחס לריק מוחלט (ואקום). שווה ללחץ המד (Gauge) ועוד הלחץ האטמוספרי."},
+        {t:"Accumulator", d:"מפרד נוזלים - רכיב המותקן לפני המדחס בקו היניקה. תפקידו למנוע חזרת נוזל קרר למדחס ולהגן עליו משבירה הידראולית."},
+        {t:"Air Flow (CFM)", d:"ספיקת אוויר - נמדדת בדרך כלל ב-CFM (רגל מעוקב לדקה). כלל אצבע: נדרשים כ-400 CFM לכל טון קירור."},
+        {t:"BTU", d:"British Thermal Unit - יחידת מידה לאנרגיה. 12,000 BTU שווים ל-1 טון קירור (TR)."},
+        {t:"Capillary Tube", d:"צינור קפילרי - התקן התפשטות פשוט המורכב מצינור נחושת דק. משמש במזגנים קטנים ליצירת מפל לחץ."},
+        {t:"Chiller", d:"צ'ילר (מקרר מים) - יחידה המקררת מים המשמשים כתווך לקירור אוויר ביחידות הקצה (יט\"א/FCU)."},
+        {t:"Compressor", d:"מדחס - 'לב המערכת'. יונק גז בלחץ נמוך ודוחס אותו ללחץ גבוה וטמפרטורה גבוהה."},
+        {t:"Condenser", d:"מעבה - מחליף חום שתפקידו לפלוט את החום מהקרר לאוויר החיצוני ולהפוך את הגז לנוזל."},
+        {t:"COP", d:"Coefficient Of Performance - מקדם יעילות. היחס בין התפוקה (kW) לבין ההספק החשמלי המושקע. COP 3.5 ומעלה נחשב טוב."},
+        {t:"Damper", d:"דמפר (ווסת כמות) - מדף מתכוונן בתוך תעלת המיזוג המשמש לוויסות ספיקת האוויר לאזורים שונים."},
+        {t:"Delta T", d:"הפרש טמפרטורות - המדד ליעילות המאייד. במזגן תקין, ההפרש בין כניסת האוויר ליציאה צריך להיות 10-14 מעלות צלזיוס."},
+        {t:"Evaporator", d:"מאייד - סוללת הקירור ביחידה הפנימית. סופחת חום מהחדר וגורמת לקרר הנוזלי להתאייד לגז."},
+        {t:"Expansion Valve (TXV)", d:"שסתום התפשטות תרמוסטטי - רכיב המבקר את כמות הקרר הנכנסת למאייד לפי הטמפרטורה ביציאה (שמירה על שחון)."},
+        {t:"FCU", d:"Fan Coil Unit - מפוח נחשון. יחידת קצה המורכבת מסוללה ומפוח, מקבלת מים קרים/חמים או גז."},
+        {t:"Filter Drier", d:"מסנן מייבש - רכיב בקו הנוזל הסופח לחות ולוכד לכלוך כדי להגן על שסתום ההתפשטות והמדחס."},
+        {t:"Head Pressure", d:"לחץ ראש - לחץ הדחיסה ביציאה מהמדחס (לחץ גבוה). תלוי בטמפרטורת הסביבה וניקיון המעבה."},
+        {t:"Inverter", d:"אינוורטר - טכנולוגיה המשנה את תדר המנוע (Hz) כדי לשלוט בתפוקת המדחס ברציפות, לחיסכון בחשמל ויציבות טמפרטורה."},
+        {t:"Latent Heat", d:"חום כמוס - אנרגיה המושקעת בשינוי מצב צבירה (למשל עיבוי לחות) מבלי לשנות את הטמפרטורה."},
+        {t:"Oil Trap", d:"מלכודת שמן - סיפון (U) המותקן בקו היניקה האנכי. מסייע להחזרת שמן למדחס כאשר המאייד נמוך מהמעבה."},
+        {t:"Package Unit", d:"יחידת פקג' - מזגן אחוד שבו כל הרכיבים (מדחס, מעבה, מאייד) נמצאים באריזה אחת, לרוב על הגג."},
+        {t:"Refrigerant (Gas)", d:"קרר - הנוזל/גז במערכת. הנפוצים כיום: R410A (לחץ גבוה) ו-R32 (ידידותי לסביבה אך דליק קלות)."},
+        {t:"Sensible Heat", d:"חום מורגש - אנרגיה הגורמת לשינוי בטמפרטורה שניתן למדוד במדחום."},
+        {t:"Subcooling", d:"קירור יתר - הפרש הטמפרטורה בין טמפ' הרוויה בנוזל לטמפ' בפועל ביציאה מהמעבה. מעיד על כמות גז תקינה (לרוב 3-5 מעלות)."},
+        {t:"Superheat", d:"שחון (חימום יתר) - הפרש הטמפרטורה בין טמפ' האידוי לטמפ' בפועל ביציאה מהמאייד. מגן על המדחס מנוזלים."},
+        {t:"Ton (TR)", d:"טון קירור - יחידת הספק היסטורית. שווה ל-12,000 BTU/h. בקירוב: שווה להספק חשמלי של כ-1 כ\"ס (במזגנים ישנים)."},
+        {t:"Vacuum", d:"ואקום - ריקון אוויר ולחות מהצנרת לפני מילוי גז. חובה להגיע ל-500 מיקרון כדי למנוע חומציות וכשל מדחס."},
+        {t:"VRF/VRV", d:"Variable Refrigerant Flow - מערכת נפח קרר משתנה. מעבה אחד המשרת מאיידים רבים עם שליטה אישית מדויקת."},
+        {t:"Water Cooled", d:"מעבה מקרר מים - מערכת שבה החום מסולק למגדל קירור באמצעות מים, במקום לאוויר החיצוני."}
+    ];
+
+    var specs=[{t:"התקנת צ'ילר",d:"<ul><li>בסיס בטון מפולס.</li><li>התקנת בולמים כפי הנדרש בתוכנית.</li><li>מפסק זרימה ומגני קפיאה חובה.</li></ul>"},{t:"התקנת יט\"א",d:"<ul><li>ביצוע פילוס של היחידה כך שכלל הדלתות נפתחות באופן חלק והנחתה על גבי רפידות גומי.</li><li>סיפון בקו ניקוז.</li><li>חיבורים גמישים.</li></ul>"},{t:"התקנת FCU",d:"<ul><li>תלייה עם מוטות הברגה ובולמי רעידות מגומי.</li><li>שיפוע לניקוז.</li><li>ברזי שירות מעבר לברזי היחידה.</li></ul>"}];
+    
+    // UPDATED TASK LIST
+    var tasks=[
+        "התקנת צנרת",
+        "התקנת תעלות",
+        "התקנת בידוד",
+        "טסט לחץ (24 ש')",
+        "התקנת ציוד",
+        "חיווט חשמלי",
+        // New items
+        "בידוד מודבק ללא קרעים",
+        "תמיכות במרווח תקין",
+        "ברזי ניתוק מותקנים",
+        "סימון כיוון זרימה",
+        "ניקוזים בשיפוע תקין",
+        "אטימות חיבורים (מסטיק)",
+        "דמפרים נגישים",
+        "חיבור פלקסי למפוח"
+    ];
+
+    var subData={'piping':["בדיקת לחץ מים","התקנת ברזים ופקקים","צביעת צנרת","תמיכות תקינות","סימון קו אספקה וחזרה","ניקיון"],'tin':["אטימות תעלות","חיזוקים ותמיכות","התקנת מפוחים","התקנת דמפרים","פתחי שירות","בידוד"],'ins':["רציפות בידוד","עובי תקין","הדבקה מלאה","אסתטיקה","חיפוי פח (חוץ)"],'elec':["חיזוק ברגים","סימון כבלים","הארקות","מפסק ביטחון","שילוט","בדיקת מגר"]};
+
+    function loadList(a,i){var e=document.getElementById(i),h="";a.sort((x,y)=>x.t.localeCompare(y.t));a.forEach(k=>{h+=`<div class="item-card" onclick="this.classList.toggle('open')"><div class="item-head">${k.t}</div><div class="item-body">${k.d}</div></div>`;});e.innerHTML=h;}
+    function doSearch(){
+        var t=document.getElementById('searchTerm').value.toLowerCase().trim(),f=0;
+        document.querySelectorAll('#dictList .item-card').forEach(i=>{if(i.innerText.toLowerCase().includes(t)){i.style.display='block';f++;}else{i.style.display='none';}});
+        var n=document.getElementById('noRes');
+        if(f==0&&t.length>0){
+            n.style.display='block';
+            var subject = `שאלה בנושא: ${t}`;
+            var body = `שלום, רציתי לשאול שאלה בנושא: ${t}`;
+            document.getElementById('emailLink').href=`mailto:bar.p@mashav-ardan.co.il?subject=${subject}&body=${body}`;
+            document.getElementById('gLink').href="https://www.google.com/search?q=HVAC "+t;
+        }else{n.style.display='none';}
+    }
+
+    function updateTime(){var n=new Date();document.getElementById('liveClock').innerText=`${n.toLocaleDateString('he-IL',{day:'numeric',month:'numeric'})} | ${n.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}`;}
+    updateTime(); setInterval(updateTime,1000);
+
+    function refreshDashboardCounts(){
+        var hist=JSON.parse(localStorage.getItem('mashav_hist'))||[];
+        document.getElementById('dash_total').innerText = hist.length;
+        var weekAgo = Date.now() - (7*24*3600*1000);
+        var lastWeek = hist.filter(h=> new Date(h.date).getTime() >= weekAgo).length;
+        document.getElementById('dash_week').innerText = lastWeek;
+        
+        var projects = new Set();
+        var issuesCount = 0;
+        var subStats = {};
+
+        hist.forEach(h => {
+            if(h.meta && h.meta.proj) projects.add(h.meta.proj);
+            if(h.meta && h.meta.issues) issuesCount += h.meta.issues;
+            if(h.meta && h.meta.type === 'sub') {
+                let sType = h.meta.subType || "כללי";
+                if(!subStats[sType]) subStats[sType] = { count: 0, areas: new Set(), issues: 0 };
+                subStats[sType].count++;
+                if(h.meta.floor) subStats[sType].areas.add(h.meta.floor);
+                if(h.meta.issues) subStats[sType].issues += h.meta.issues;
+            }
+        });
+
+        document.getElementById('dash_projects').innerText = projects.size;
+        document.getElementById('dash_issues').innerText = issuesCount;
+        
+        var tblHtml = "";
+        for (const [key, val] of Object.entries(subStats)) {
+            let issueClass = val.issues > 0 ? "dash-hl" : "";
+            tblHtml += `<tr><td>${key}</td><td>${val.count}</td><td class="${issueClass}">${val.issues}</td><td>${val.areas.size}</td></tr>`;
+        }
+        if(tblHtml === "") tblHtml = "<tr><td colspan='4' style='text-align:center; color:#999;'>אין נתונים</td></tr>";
+        document.getElementById('dash_sub_table').innerHTML = tblHtml;
+
+        if(hist.length>0){
+            document.getElementById('dash_last_txt').innerText = hist[0].txt.substring(0,80).replace(/\\n/g,' ') + "...";
+        } else {
+            document.getElementById('dash_last_txt').innerText = "-";
+        }
+    }
+    
+    function showDashboard(){
+        refreshDashboardCounts();
+        document.getElementById('dashboardOverlay').style.display='flex';
+    }
+
+    // ===========================================
+    // === ULTIMATE MATRIX EXCEL EXPORT (V9) ===
+    // ===========================================
+    
+    function translateStatus(s) {
+        if(s === 'ok') return 'בוצע';
+        if(s === 'no') return 'לא בוצע';
+        if(s === 'part') return 'חלקי';
+        return s;
+    }
+
+    // New: Helper to parse OLD text reports into status object
+    function parseLegacyText(txt) {
+        let res = {};
+        if(!txt) return res;
+        let lines = txt.split('\n');
+        lines.forEach(line => {
+            let status = null;
+            if(line.includes('✅')) status = 'ok';
+            else if(line.includes('❌')) status = 'no';
+            else if(line.includes('⚠️')) status = 'part';
+
+            if(status) {
+                // Try to clean "Check: ✅ Status"
+                let parts = line.split(':');
+                if(parts.length > 0) {
+                    // Get the label part (e.g. "בדיקת לחץ מים")
+                    // Cleaning trailing stars/spaces if any
+                    let label = parts[0].replace(/[*]/g,'').trim();
+                    res[label] = status;
+                }
+            }
+        });
+        return res;
+    }
+
+    function styleSheet(ws) {
+        if(!ws['!ref']) return;
+        const range = XLSX.utils.decode_range(ws['!ref']);
+        for (let R = range.s.r; R <= range.e.r; ++R) {
+            for (let C = range.s.c; C <= range.e.c; ++C) {
+                const cell_address = XLSX.utils.encode_cell({r: R, c: C});
+                if (!ws[cell_address]) continue;
+                
+                if(!ws[cell_address].s) ws[cell_address].s = {};
+                ws[cell_address].s.alignment = { horizontal: "center", vertical: "center", wrapText: true };
+                
+                ws[cell_address].s.border = {
+                    top: { style: "thin", color: { auto: 1 } },
+                    bottom: { style: "thin", color: { auto: 1 } },
+                    left: { style: "thin", color: { auto: 1 } },
+                    right: { style: "thin", color: { auto: 1 } }
+                };
+
+                if(R === 0) {
+                    ws[cell_address].s.font = { bold: true, color: { rgb: "FFFFFF" } };
+                    ws[cell_address].s.fill = { fgColor: { rgb: "004891" } }; 
+                }
+            }
+        }
+    }
+
+    function autoFitColumns(json_data, header_keys) {
+        const objectMaxLength = [];
+        header_keys.forEach((key, i) => { objectMaxLength[i] = key.length; });
+        json_data.forEach(row => {
+            header_keys.forEach((key, i) => {
+                let val = row[key] ? row[key].toString() : "";
+                if(val.length > 50) val = val.substring(0,50); 
+                if (val.length > objectMaxLength[i]) objectMaxLength[i] = val.length;
+            });
+        });
+        return objectMaxLength.map(w => ({ width: w + 10 })); // Extra padding
+    }
+
+    const contractorTitles = {
+        'piping': 'קבלן צנרת',
+        'tin': 'קבלן פחחות',
+        'ins': 'קבלן בידוד',
+        'elec': 'קבלן חשמל',
+        'site': 'יומן ביצוע'
+    };
+
+    function exportHistory(){
+        var hist = JSON.parse(localStorage.getItem('mashav_hist') || '[]');
+        if(!hist.length) { alert("אין היסטוריה לייצוא"); return; }
+
+        var wb = XLSX.utils.book_new();
+        wb.Workbook = { Views: [{ RTL: true }] };
+
+        var buckets = {};
+        hist.forEach(h => {
+            let typeKey = 'general';
+            
+            if (h.meta.type === 'site') {
+                typeKey = 'site';
+            }
+            else if (h.meta.type === 'sub') {
+                // Try to get type from saved meta, or fallback to parsing text for old records
+                let sType = h.meta.subType;
+                if (!sType && h.txt) {
+                    // Try to guess from "דו"ח קבלן: X"
+                    let match = h.txt.match(/קבלן:\s*(.*?)\*/);
+                    if(match) sType = match[1].trim();
+                }
+                typeKey = sType || 'קבלן כללי';
+            }
+            
+            if(!buckets[typeKey]) buckets[typeKey] = [];
+            buckets[typeKey].push(h);
+        });
+
+        let reverseMap = {};
+        for(let key in contractorTitles) reverseMap[contractorTitles[key]] = key;
+
+        for (let typeKey in buckets) {
+            
+            let internalKey = reverseMap[typeKey];
+            let predefinedTasks = (typeKey === 'site') ? tasks : (internalKey ? subData[internalKey] : null);
+
+            let rows = buckets[typeKey].map(h => {
+                let row = {
+                    "תאריך": new Date(h.date).toLocaleString('he-IL'),
+                    "פרויקט": h.meta.proj,
+                    "מיקום": h.meta.floor,
+                    "הערות": h.meta.notes || ""
+                };
+
+                // Determine data source: meta.checklistData OR parse old text
+                let dataMap = h.meta.checklistData;
+                if (!dataMap && h.txt) {
+                    dataMap = parseLegacyText(h.txt);
+                    // Append old raw text to notes just in case
+                    if(Object.keys(dataMap).length === 0) {
+                         row["הערות"] += ("\n" + h.txt);
+                    }
+                }
+
+                // Add predefined columns first (Matrix enforcement)
+                if (predefinedTasks) {
+                    predefinedTasks.forEach(task => {
+                        let status = (dataMap && dataMap[task]) 
+                                     ? translateStatus(dataMap[task]) 
+                                     : "-";
+                        row[task] = status;
+                    });
+                }
+                
+                // Add dynamic extra tasks
+                if (dataMap) {
+                    for (let [task, status] of Object.entries(dataMap)) {
+                        if (!predefinedTasks || !predefinedTasks.includes(task)) {
+                            row[task] = translateStatus(status);
+                        }
+                    }
+                }
+                return row;
+            });
+
+            let ws = XLSX.utils.json_to_sheet(rows);
+            if(rows.length > 0) {
+                ws['!cols'] = autoFitColumns(rows, Object.keys(rows[0]));
+            }
+            if(!ws['!views']) ws['!views'] = [];
+            ws['!views'].push({ rightToLeft: true });
+
+            styleSheet(ws);
+
+            let safeName = typeKey.substring(0, 30);
+            if (typeKey === 'site') safeName = "יומן ביצוע";
+            
+            XLSX.utils.book_append_sheet(wb, ws, safeName);
+        }
+
+        XLSX.writeFile(wb, "Mashav_Smart_Matrix.xlsx");
+    }
+
+    function initPWA(){
+        const manifest = {
+            name: "MASHAV PRO",
+            short_name: "MASHAV PRO",
+            start_url: ".",
+            display: "standalone",
+            background_color: "#ffffff",
+            theme_color: "#004891",
+            icons: [
+                { src: "icon.png", sizes: "192x192", type: "image/png" },
+                { src: "icon.png", sizes: "512x512", type: "image/png" }
+            ]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifest)], {type: 'application/json'});
+        let link = document.querySelector('link[rel="manifest"]');
+        if(!link){ link = document.createElement('link'); link.rel = 'manifest'; document.head.appendChild(link); }
+        link.href = URL.createObjectURL(manifestBlob);
+
+        if('serviceWorker' in navigator){
+            navigator.serviceWorker.register('sw.js').catch(()=>{}); 
+        }
+    }
+
+    function renderCL(){var h="";tasks.forEach((t,i)=>{h+=`<div class="cl-row"><div class="cl-label">${t}</div><div class="cl-status"><select class="cl-select status-def" onchange="colorStatus(this)"><option value="none">בחר</option><option value="ok">✅ בוצע</option><option value="no">❌ לא בוצע</option><option value="part">⚠️ חלקי</option></select></div></div>`;});document.getElementById('checklistItems').innerHTML=h;}
+    function renderSubChecklist(){var t=document.getElementById('subType').value,c=document.getElementById('subCheckContainer'),a=document.getElementById('subAddBox');if(t=='none'){c.innerHTML="";a.style.display='none';return;}a.style.display='flex';var i=subData[t]||[],h="";i.forEach(x=>{h+=`<div class="cl-row"><div class="cl-label">${x}</div><div class="cl-status"><select class="cl-select status-def subcl" onchange="colorStatus(this)"><option value="none">בחר</option><option value="ok">✅ בוצע</option><option value="no">❌ לא בוצע</option><option value="part">⚠️ חלקי</option></select></div></div>`;});c.innerHTML=h;}
+    function addSubItem(){var v=document.getElementById('newSubItem').value,t=document.getElementById('subType').value;if(v&&t!='none'){subData[t].push(v);renderSubChecklist();document.getElementById('newSubItem').value="";}}
+    function colorStatus(s){s.className="cl-select "+(s.classList.contains('subcl')?'subcl':'');if(s.value==="ok")s.classList.add("status-ok");else if(s.value==="no")s.classList.add("status-no");else if(s.value==="part")s.classList.add("status-part");else s.classList.add("status-def");}
+    
+    function toggleTheme() { document.body.classList.toggle('dark-mode'); var b=document.getElementById('themeIcon'); if(document.body.classList.contains('dark-mode')){b.innerText='☀️';localStorage.setItem('theme','dark');}else{b.innerText='🌙';localStorage.setItem('theme','light');}}
+    if(localStorage.getItem('theme')==='dark'){document.body.classList.add('dark-mode');document.getElementById('themeIcon').innerText='☀️';}
+
+    // init
+    renderContacts(); loadList(dict,'dictList'); loadList(specs,'specList'); renderCL(); renderHistory(); refreshDashboardCounts();
+
+    /* ======================================================== */
+    /* NEW: SMART PRINT (WINDOW) + VOICE + SEARCH */
+    /* ======================================================== */
+
+    // 1. SMART PRINT FUNCTION (Opens a clean window for PDF save)
+    function printReport(type) {
+        // Collect Data
+        var title = (type === 'site') ? "דוח בקרת איכות / סיור שטח" : "דוח קבלן מבצע";
+        var proj, loc, worker, notes, containerId;
+        
+        if (type === 'site') {
+            proj = document.getElementById('projName').value;
+            loc = document.getElementById('floorName').value;
+            worker = document.getElementById('techName').value;
+            notes = document.getElementById('siteNotes').value;
+            containerId = '#checklistItems .cl-row';
+        } else {
+            proj = document.getElementById('subProj').value;
+            loc = document.getElementById('subFloor').value;
+            var subT = document.getElementById('subType');
+            worker = subT.options[subT.selectedIndex].text;
+            notes = document.getElementById('subNotes').value;
+            containerId = '#subCheckContainer .cl-row';
+        }
+
+        // Build Table Rows
+        var tableRows = "";
+        document.querySelectorAll(containerId).forEach(row => {
+            var lbl = row.querySelector('.cl-label').innerText;
+            var sel = row.querySelector('select');
+            var val = sel.options[sel.selectedIndex].text;
+            
+            var color = "";
+            if(sel.value === 'ok') color = "color:green; font-weight:bold;";
+            else if(sel.value === 'no') color = "color:red; font-weight:bold;";
+            else if(sel.value === 'part') color = "color:orange; font-weight:bold;";
+            
+            if(sel.value !== 'none') {
+                tableRows += `<tr>
+                    <td style="padding:8px; border-bottom:1px solid #ddd;">${lbl}</td>
+                    <td style="padding:8px; border-bottom:1px solid #ddd; ${color}">${val}</td>
+                </tr>`;
+            }
+        });
+
+        // Open Print Window
+        var win = window.open('', '', 'height=800,width=900');
+        win.document.write('<html><head><title>דוח ביצוע - ' + proj + '</title>');
+        win.document.write('<style>body{font-family:sans-serif; direction:rtl; padding:20px;} .header{text-align:center; border-bottom:2px solid #004891; padding-bottom:10px; margin-bottom:20px;} h1{color:#004891; margin:0;} table{width:100%; border-collapse:collapse; margin-top:20px;} th{background:#f0f9ff; text-align:right; padding:10px; border:1px solid #ddd;} td{border:1px solid #ddd; padding:10px;} .meta{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:20px; font-size:1.1rem;} .notes{background:#f9f9f9; padding:15px; border-radius:8px; margin-top:20px; white-space:pre-wrap; border:1px solid #eee;}</style>');
+        win.document.write('<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#004891">
+</head><body>');
+        
+        // Logo (Recreated in HTML for the print window)
+        win.document.write('<div class="header"><div style="font-weight:900; font-size:28px;"><span style="color:#004891">MASHAV</span><span style="color:#d81e28">-ARDAN</span></div><h3>' + title + '</h3></div>');
+        
+        // Meta
+        win.document.write('<div class="meta">');
+        win.document.write('<div><strong>פרויקט:</strong> ' + proj + '</div>');
+        win.document.write('<div><strong>תאריך:</strong> ' + new Date().toLocaleDateString('he-IL') + '</div>');
+        win.document.write('<div><strong>מיקום:</strong> ' + loc + '</div>');
+        win.document.write('<div><strong>אחראי/קבלן:</strong> ' + worker + '</div>');
+        win.document.write('</div>');
+        
+        // Table
+        win.document.write('<table><thead><tr><th>תיאור בדיקה</th><th>סטטוס</th></tr></thead><tbody>');
+        win.document.write(tableRows);
+        win.document.write('</tbody></table>');
+        
+        // Notes
+        if(notes) {
+            win.document.write('<h4>הערות נוספות:</h4><div class="notes">' + notes + '</div>');
+        }
+        
+        // Footer
+        win.document.write('<div style="margin-top:40px; text-align:center; color:#888; font-size:0.8rem;">הופק באמצעות אפליקציית MASHAV-ARDAN PRO</div>');
+        win.document.write('</body></html>');
+        
+        win.document.close(); 
+        win.focus();
+        // Wait for styles to apply then print
+        setTimeout(function() { 
+            win.print(); 
+            // Optional: win.close(); 
+        }, 250);
+    }
+
+    // 2. VOICE RECORDING
+    function startDictation(elemId) {
+        if (window.hasOwnProperty('webkitSpeechRecognition')) {
+            var recognition = new webkitSpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            recognition.lang = "he-IL";
+            var btn = document.querySelector(`button[onclick="startDictation('${elemId}')"]`);
+            
+            recognition.onstart = function() { btn.classList.add('recording'); };
+            recognition.onend = function() { btn.classList.remove('recording'); };
+            
+            recognition.onresult = function(e) {
+                var txt = e.results[0][0].transcript;
+                var el = document.getElementById(elemId);
+                el.value = el.value ? (el.value + " " + txt) : txt;
+                if(elemId === 'siteNotes') saveState(); else saveStateSub();
+            };
+            recognition.start();
+        } else {
+            alert("לא נתמך בדפדפן זה (נסה Chrome).");
+        }
+    }
+
+    // 3. SMART SEARCH (HISTORY)
+    function filterHistory() {
+        var input = document.getElementById("histSearch").value.toLowerCase();
+        var items = document.getElementsByClassName('hist-item');
+        for (var i = 0; i < items.length; i++) {
+            if (items[i].innerText.toLowerCase().includes(input)) {
+                items[i].style.display = "";
+            } else {
+                items[i].style.display = "none";
+            }
+        }
+    }
+</script>
+</body>
+</html>
